@@ -16,7 +16,7 @@ Proyek Mata Kuliah **Matematika Diskrit** - Kasus 1: penjadwalan turnamen futsal
 | 2 | A-C, B-E | tim D dan F beristirahat |
 | 3 | A-D, B-C, E-F | keenam tim bermain tepat sekali |
 
-![Graf pewarnaan]graf_pewarnaan (3).png
+![Graf pewarnaan](<graf_pewarnaan (3).png>)
 
 ---
 
