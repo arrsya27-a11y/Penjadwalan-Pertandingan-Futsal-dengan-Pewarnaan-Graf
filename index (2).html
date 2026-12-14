@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penjadwalan Turnamen Futsal — Pewarnaan Graf (Welsh-Powell)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --navy: #0f2942;
+      --navy-light: #1e4268;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dce3ec;
+      --accent: #1d4ed8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 24px 20px;
+      text-align: center;
+      border-bottom: 4px solid #2563eb;
+    }
+    header h1 {
+      font-size: 1.55rem;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    header p {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 22px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      gap: 18px;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-card .num {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .stat-card .lbl {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .card h2 {
+      font-size: 1.08rem;
+      color: var(--navy);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .card h3 {
+      font-size: 0.96rem;
+      color: var(--navy-light);
+      margin: 12px 0 6px;
+    }
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input[type="text"] {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      width: 110px;
+      text-transform: uppercase;
+    }
+    button {
+      padding: 8px 13px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 3px 8px;
+      font-size: 0.8rem;
+    }
+    .btn-danger:hover { background: #fecaca; }
+    .match-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .match-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .error-msg {
+      color: #b91c1c;
+      font-size: 0.86rem;
+      margin-top: 6px;
+      min-height: 20px;
+    }
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    svg {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid #1e293b;
+    }
+    .legend-line {
+      width: 24px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .day-card {
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #f8fafc;
+    }
+    .day-card h4 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+    .day-card .matches {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .day-card .meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #eef3f8;
+      color: var(--navy);
+      font-weight: 600;
+    }
+    .badge-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      margin-top: 10px;
+    }
+    .note-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--navy);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Penjadwalan Turnamen Futsal dengan Pewarnaan Graf</h1>
+    <p>Simulasi Interaktif Algoritma Welsh-Powell pada Graf Konflik (Pewarnaan Simpul) — Matematika Diskrit</p>
+  </header>
+
+  <main class="container">
+    <!-- Ringkasan Angka Kunci -->
+    <section class="stats-bar">
+      <div class="stat-card">
+        <div class="num" id="stat-teams">6</div>
+        <div class="lbl">Jumlah Tim</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="stat-matches">8</div>
+        <div class="lbl">Jumlah Pertandingan (Simpul Graf Konflik)</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="stat-delta">3</div>
+        <div class="lbl">Jumlah Sisi Graf Konflik (Bentrok)</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="stat-days">3 Hari</div>
+        <div class="lbl">Bilangan Kromatik χ(G) = Jumlah Hari (Warna)</div>
+      </div>
+    </section>
+
+    <!-- Input Data & Visualisasi Graf -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>1. Data Pertandingan (Uji Coba Simulasi)</h2>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">
+          Tambahkan atau hapus pasangan tim bertanding untuk melihat perubahan graf dan jadwal hari secara otomatis.
+        </p>
+        <div class="input-row">
+          <input type="text" id="team1" maxlength="4" placeholder="Tim 1 (mis. A)" />
+          <input type="text" id="team2" maxlength="4" placeholder="Tim 2 (mis. D)" />
+          <button class="btn-primary" onclick="addMatch()">+ Tambah Pertandingan</button>
+          <button class="btn-secondary" onclick="resetDefault()">Reset Kasus 1 (6 Tim, 8 Laga)</button>
+        </div>
+        <div class="error-msg" id="error-msg"></div>
+
+        <h3>Daftar Pertandingan Aktif:</h3>
+        <div class="match-list" id="match-list"></div>
+
+        <div class="note-box">
+          <strong>Konsep Pemodelan:</strong><br />
+          • <strong>Graf Konflik G:</strong> Pertandingan = simpul; dua simpul dihubungkan sisi jika kedua pertandingan melibatkan tim yang sama.<br />
+          • <strong>Pewarnaan Simpul:</strong> Warna simpul = hari pertandingan; simpul bertetangga tidak boleh berwarna sama.<br />
+          • <strong>Bilangan Kromatik χ(G):</strong> jumlah warna paling sedikit = jumlah hari minimal.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Visualisasi Graf Konflik G (Simpul Diwarnai)</h2>
+        <div class="canvas-wrap">
+          <svg id="graph-svg" viewBox="0 0 460 310" aria-label="Graf Konflik dengan Simpul Berwarna untuk Jadwal Futsal"></svg>
+          <div class="legend" id="graph-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hasil Jadwal & Pembuktian Matematis -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>3. Hasil Jadwal Pertandingan per Hari</h2>
+        <div class="schedule-grid" id="schedule-cards"></div>
+        <div id="verification-badge"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. Analisis Batas Bawah &amp; Optimalitas</h2>
+        <div id="proof-box" style="font-size:0.9rem;"></div>
+      </div>
+    </section>
+
+    <!-- Tabel Penelusuran Welsh-Powell & Derajat Tim -->
+    <section class="grid-2">
+      <div class="card">
+        <h2>5. Penelusuran Algoritma Welsh-Powell pada Graf Konflik</h2>
+        <p id="order-text" style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Hari</th>
+              <th>Pertandingan Terpilih</th>
+              <th>Alasan / Penelusuran</th>
+            </tr>
+          </thead>
+          <tbody id="wp-trace-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>6. Jumlah Pertandingan Tiap Tim</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tim</th>
+              <th>Daftar Pertandingan</th>
+              <th>Jumlah Laga</th>
+            </tr>
+          </thead>
+          <tbody id="degree-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Proyek Akhir Matematika Diskrit — Program Studi Sistem Informasi | Implementasi Pewarnaan Graf (Welsh-Powell)
+    </footer>
+  </main>
+
+  <script>
+    const DEFAULT_MATCHES = [
+      ["A", "B"],
+      ["A", "C"],
+      ["A", "D"],
+      ["B", "C"],
+      ["B", "E"],
+      ["C", "F"],
+      ["D", "E"],
+      ["E", "F"]
+    ];
+
+    const DAY_PALETTE = [
+      { color: "#8ec27f", dash: "", label: "Hari 1" },
+      { color: "#89d6f3", dash: "10,6", label: "Hari 2" },
+      { color: "#f59dce", dash: "4,5", label: "Hari 3" },
+      { color: "#7c3aed", dash: "12,4,3,4", label: "Hari 4" },
+      { color: "#be123c", dash: "7,4", label: "Hari 5" },
+      { color: "#0f766e", dash: "2,4", label: "Hari 6" }
+    ];
+
+    let matches = DEFAULT_MATCHES.map(m => [...m]);
+
+    function getTeams(matchList) {
+      const set = new Set();
+      matchList.forEach(([u, v]) => { set.add(u); set.add(v); });
+      return Array.from(set).sort();
+    }
+
+    function matchLabel(m) {
+      return `${m[0]}-${m[1]}`;
+    }
+
+    function buildConflictGraph(matchList) {
+      const adj = matchList.map(() => new Set());
+      for (let i = 0; i < matchList.length; i++) {
+        for (let j = i + 1; j < matchList.length; j++) {
+          const [a1, b1] = matchList[i];
+          const [a2, b2] = matchList[j];
+          if (a1 === a2 || a1 === b2 || b1 === a2 || b1 === b2) {
+            adj[i].add(j);
+            adj[j].add(i);
+          }
+        }
+      }
+      return adj;
+    }
+
+    function runWelshPowell(matchList, conflictAdj) {
+      const indices = matchList.map((_, i) => i);
+      // Urutkan derajat terbesar ke terkecil, pertahankan urutan awal jika seri
+      indices.sort((a, b) => conflictAdj[b].size - conflictAdj[a].size || a - b);
+
+      const colorOf = new Array(matchList.length).fill(0);
+      const traces = [];
+      let day = 0;
+
+      while (colorOf.includes(0)) {
+        day++;
+        const chosen = [];
+        const skippedReasons = [];
+
+        for (const idx of indices) {
+          if (colorOf[idx] !== 0) continue;
+          const conflictWith = chosen.find(c => conflictAdj[idx].has(c));
+          if (conflictWith === undefined) {
+            colorOf[idx] = day;
+            chosen.push(idx);
+          } else {
+            skippedReasons.push(`${matchLabel(matchList[idx])} dilewati (bentrok dengan ${matchLabel(matchList[conflictWith])})`);
+          }
+        }
+
+        const chosenLabels = chosen.map(i => matchLabel(matchList[i])).join(", ");
+        const reason = chosen.length === 1
+          ? "Pertandingan tersisa dijadwalkan pada hari baru."
+          : (skippedReasons.length > 0
+              ? `Tidak saling berbagi tim. ${skippedReasons.slice(0, 2).join("; ")}.`
+              : "Semua pertandingan terpilih tidak saling berbagi tim.");
+
+        traces.push({ day, chosen, chosenLabels, reason });
+      }
+
+      return { colorOf, totalDays: day, sortedOrder: indices, traces };
+    }
+
+    function verifySchedule(matchList, colorOf, totalDays, allTeams) {
+      let conflictFound = false;
+      const daySummaries = [];
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dayMatches = [];
+        const playingTeams = [];
+        let dayHasConflict = false;
+
+        matchList.forEach((m, i) => {
+          if (colorOf[i] === d) {
+            dayMatches.push(matchLabel(m));
+            if (playingTeams.includes(m[0]) || playingTeams.includes(m[1])) {
+              dayHasConflict = true;
+              conflictFound = true;
+            }
+            playingTeams.push(m[0], m[1]);
+          }
+        });
+
+        const uniquePlaying = new Set(playingTeams);
+        const resting = allTeams.filter(t => !uniquePlaying.has(t));
+        daySummaries.push({
+          day: d,
+          matches: dayMatches,
+          resting,
+          hasConflict: dayHasConflict
+        });
+      }
+
+      return { valid: !conflictFound && colorOf.every(c => c > 0), daySummaries };
+    }
+
+    function renderGraphSVG(matchList, conflictAdj, colorOf, totalDays) {
+      const svg = document.getElementById("graph-svg");
+      const legend = document.getElementById("graph-legend");
+      svg.innerHTML = "";
+      legend.innerHTML = "";
+      const n = matchList.length;
+      if (n === 0) return;
+
+      const NS = "http://www.w3.org/2000/svg";
+      const labels = matchList.map(matchLabel);
+
+      // Tata letak rapi (tanpa sisi bersilangan) untuk kasus standar 8 pertandingan,
+      // tata letak melingkar untuk data lain.
+      const fixed = {
+        "A-D": { x: 60,  y: 60 },
+        "A-C": { x: 230, y: 40 },
+        "C-F": { x: 400, y: 60 },
+        "A-B": { x: 130, y: 130 },
+        "B-C": { x: 330, y: 130 },
+        "B-E": { x: 230, y: 210 },
+        "D-E": { x: 60,  y: 220 },
+        "E-F": { x: 400, y: 220 }
+      };
+      const isStandard = n === 8 && labels.every(l => fixed[l]);
+      const pos = labels.map((l, i) => {
+        if (isStandard) return fixed[l];
+        const angle = (-Math.PI / 2) + (2 * Math.PI * i) / n;
+        return { x: 230 + 170 * Math.cos(angle), y: 135 + 105 * Math.sin(angle) };
+      });
+
+      // Sisi graf konflik
+      for (let i = 0; i < n; i++) {
+        conflictAdj[i].forEach(j => {
+          if (j <= i) return;
+          const isArc = isStandard &&
+            ((labels[i] === "D-E" && labels[j] === "E-F") || (labels[i] === "E-F" && labels[j] === "D-E"));
+          let el;
+          if (isArc) {
+            el = document.createElementNS(NS, "path");
+            el.setAttribute("d", `M ${pos[i].x} ${pos[i].y} Q 230 295 ${pos[j].x} ${pos[j].y}`);
+            el.setAttribute("fill", "none");
+          } else {
+            el = document.createElementNS(NS, "line");
+            el.setAttribute("x1", pos[i].x);
+            el.setAttribute("y1", pos[i].y);
+            el.setAttribute("x2", pos[j].x);
+            el.setAttribute("y2", pos[j].y);
+          }
+          el.setAttribute("stroke", "#94a3b8");
+          el.setAttribute("stroke-width", "2.5");
+          svg.appendChild(el);
+        });
+      }
+
+      // Simpul (pertandingan) diwarnai sesuai hari
+      for (let i = 0; i < n; i++) {
+        const style = DAY_PALETTE[(colorOf[i] - 1) % DAY_PALETTE.length];
+        const circle = document.createElementNS(NS, "circle");
+        circle.setAttribute("cx", pos[i].x);
+        circle.setAttribute("cy", pos[i].y);
+        circle.setAttribute("r", "24");
+        circle.setAttribute("fill", style.color);
+        circle.setAttribute("stroke", "#1e293b");
+        circle.setAttribute("stroke-width", "2.5");
+        svg.appendChild(circle);
+
+        const text = document.createElementNS(NS, "text");
+        text.setAttribute("x", pos[i].x);
+        text.setAttribute("y", pos[i].y + 4.5);
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("font-size", "12.5");
+        text.setAttribute("font-weight", "700");
+        text.setAttribute("fill", "#ffffff");
+        text.textContent = labels[i];
+        svg.appendChild(text);
+      }
+
+      // Legenda hari
+      for (let d = 1; d <= totalDays; d++) {
+        const style = DAY_PALETTE[(d - 1) % DAY_PALETTE.length];
+        const item = document.createElement("span");
+        item.className = "legend-item";
+        item.innerHTML = `<span class="legend-dot" style="background:${style.color};"></span> Hari ${d}`;
+        legend.appendChild(item);
+      }
+    }
+
+    // Klik terbesar: himpunan simpul yang saling bertetangga (Bron-Kerbosch sederhana)
+    function findMaxClique(adj) {
+      let best = [];
+      function bk(R, P, X) {
+        if (P.length === 0 && X.length === 0) {
+          if (R.length > best.length) best = R.slice();
+          return;
+        }
+        for (const v of P.slice()) {
+          bk([...R, v], P.filter(u => adj[v].has(u)), X.filter(u => adj[v].has(u)));
+          P = P.filter(u => u !== v);
+          X = [...X, v];
+        }
+      }
+      bk([], adj.map((_, i) => i), []);
+      return best;
+    }
+
+    function updateAll() {
+      const teams = getTeams(matches);
+      const conflictAdj = buildConflictGraph(matches);
+      const { colorOf, totalDays, sortedOrder, traces } = runWelshPowell(matches, conflictAdj);
+      const { valid, daySummaries } = verifySchedule(matches, colorOf, totalDays, teams);
+
+      // Hitung derajat tiap tim
+      const teamMatches = {};
+      teams.forEach(t => { teamMatches[t] = []; });
+      matches.forEach(m => {
+        teamMatches[m[0]].push(matchLabel(m));
+        teamMatches[m[1]].push(matchLabel(m));
+      });
+      const maxDeg = teams.length > 0 ? Math.max(...teams.map(t => teamMatches[t].length)) : 0;
+      const edgeCount = conflictAdj.reduce((s, a) => s + a.size, 0) / 2;
+
+      // Update statistik
+      document.getElementById("stat-teams").textContent = teams.length;
+      document.getElementById("stat-matches").textContent = matches.length;
+      document.getElementById("stat-delta").textContent = edgeCount;
+      document.getElementById("stat-days").textContent = `${totalDays} (${totalDays} Hari)`;
+
+      // Daftar chip pertandingan
+      const listEl = document.getElementById("match-list");
+      listEl.innerHTML = "";
+      matches.forEach((m, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "match-chip";
+        chip.innerHTML = `${matchLabel(m)} <button class="btn-danger" title="Hapus" onclick="removeMatch(${idx})">×</button>`;
+        listEl.appendChild(chip);
+      });
+
+      // Render graf
+      renderGraphSVG(matches, conflictAdj, colorOf, totalDays);
+
+      // Render kartu jadwal
+      const schedEl = document.getElementById("schedule-cards");
+      schedEl.innerHTML = "";
+      daySummaries.forEach(ds => {
+        const style = DAY_PALETTE[(ds.day - 1) % DAY_PALETTE.length];
+        const restInfo = ds.resting.length === 0
+          ? "Semua tim bermain tepat 1 kali"
+          : `Tim istirahat: ${ds.resting.join(", ")}`;
+        const card = document.createElement("div");
+        card.className = "day-card";
+        card.style.borderLeftColor = style.color;
+        card.innerHTML = `
+          <h4 style="color:var(--navy);">Hari ${ds.day} (${ds.matches.length} pertandingan)</h4>
+          <div class="matches">${ds.matches.join(", ")}</div>
+          <div class="meta">${restInfo}</div>
+        `;
+        schedEl.appendChild(card);
+      });
+
+      const badgeEl = document.getElementById("verification-badge");
+      badgeEl.innerHTML = valid
+        ? `<div class="badge-ok">✔ Terverifikasi: ${matches.length} pertandingan terjadwal, 0 bentrok tim dalam satu hari.</div>`
+        : `<div class="error-msg">✖ Ditemukan konflik jadwal.</div>`;
+
+      // Render pembuktian batas bawah & atas
+      const capPerDay = Math.floor(teams.length / 2);
+      const ceilBound = capPerDay > 0 ? Math.ceil(matches.length / capPerDay) : 0;
+      const clique = matches.length <= 30 ? findMaxClique(conflictAdj) : [];
+      const cliqueSize = clique.length > 0 ? clique.length : maxDeg;
+      const cliqueText = clique.length > 0
+        ? clique.map(i => matchLabel(matches[i])).join(", ")
+        : "semua pertandingan satu tim";
+      const lowerBound = Math.max(cliqueSize, ceilBound);
+
+      document.getElementById("proof-box").innerHTML = `
+        <p style="margin-bottom:8px;">
+          <strong>1. Batas Bawah (Minimal Hari Teoretis):</strong><br />
+          • Simpul <strong>${cliqueText}</strong> saling bertetangga (klik berukuran <strong>${cliqueSize}</strong>), sehingga harus berwarna berbeda semua dan dibutuhkan minimal <strong>${cliqueSize} warna</strong>.<br />
+          • Dengan ${teams.length} tim, maksimal ${capPerDay} pertandingan dapat dimainkan dalam sehari, sehingga ${matches.length} pertandingan butuh minimal ⌈${matches.length}/${capPerDay}⌉ = <strong>${ceilBound} hari</strong>.
+        </p>
+        <p style="margin-bottom:8px;">
+          <strong>2. Batas Atas (Hasil Konstruksi Algoritma):</strong><br />
+          • Algoritma Welsh-Powell berhasil mewarnai seluruh <strong>${matches.length} simpul</strong> dengan <strong>${totalDays} warna</strong> tanpa simpul bertetangga yang sama warna.
+        </p>
+        <p>
+          <strong>3. Kesimpulan Optimalitas:</strong><br />
+          ${lowerBound === totalDays
+            ? `Karena batas bawah (${lowerBound}) = batas atas (${totalDays}), maka bilangan kromatik <strong>χ(G) = ${totalDays}</strong> terbukti minimal.`
+            : `Batas bawah = ${lowerBound} warna dan Welsh-Powell menghasilkan ${totalDays} warna (heuristik; belum tentu minimal).`}
+        </p>
+      `;
+
+      // Render penelusuran Welsh-Powell
+      const orderStr = sortedOrder
+        .map(i => `${matchLabel(matches[i])}(${conflictAdj[i].size})`)
+        .join(", ");
+      document.getElementById("order-text").textContent = `Urutan simpul graf konflik, yaitu pertandingan (derajat terbesar dulu): ${orderStr}`;
+
+      const wpBody = document.getElementById("wp-trace-body");
+      wpBody.innerHTML = "";
+      traces.forEach(tr => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td><strong>Hari ${tr.day}</strong></td>
+          <td><strong>${tr.chosenLabels}</strong></td>
+          <td>${tr.reason}</td>
+        `;
+        wpBody.appendChild(row);
+      });
+
+      // Render tabel derajat tim
+      const degBody = document.getElementById("degree-body");
+      degBody.innerHTML = "";
+      teams.forEach(t => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td><strong>Tim ${t}</strong></td>
+          <td>${teamMatches[t].join(", ")}</td>
+          <td><strong>${teamMatches[t].length}</strong></td>
+        `;
+        degBody.appendChild(row);
+      });
+    }
+
+    function addMatch() {
+      const errEl = document.getElementById("error-msg");
+      errEl.textContent = "";
+      const t1 = document.getElementById("team1").value.trim().toUpperCase();
+      const t2 = document.getElementById("team2").value.trim().toUpperCase();
+
+      if (!t1 || !t2) {
+        errEl.textContent = "Masukkan nama kedua tim terlebih dahulu.";
+        return;
+      }
+      if (t1 === t2) {
+        errEl.textContent = "Kedua tim harus berbeda.";
+        return;
+      }
+      const pair = [t1, t2].sort();
+      const exists = matches.some(m => m[0] === pair[0] && m[1] === pair[1]);
+      if (exists) {
+        errEl.textContent = `Pertandingan ${pair[0]}-${pair[1]} sudah ada dalam daftar.`;
+        return;
+      }
+
+      matches.push(pair);
+      document.getElementById("team1").value = "";
+      document.getElementById("team2").value = "";
+      updateAll();
+    }
+
+    function removeMatch(idx) {
+      document.getElementById("error-msg").textContent = "";
+      if (matches.length <= 1) {
+        document.getElementById("error-msg").textContent = "Minimal harus tersisa 1 pertandingan.";
+        return;
+      }
+      matches.splice(idx, 1);
+      updateAll();
+    }
+
+    function resetDefault() {
+      document.getElementById("error-msg").textContent = "";
+      matches = DEFAULT_MATCHES.map(m => [...m]);
+      updateAll();
+    }
+
+    updateAll();
+  </script>
+</body>
+</html>
