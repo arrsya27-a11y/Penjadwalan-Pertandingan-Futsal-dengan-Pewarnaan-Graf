@@ -212,7 +212,6 @@ Urutan simpul (derajat terbesar -> terkecil):
 |-- index.html              simulasi web interaktif (GitHub Pages)
 |-- graf_pewarnaan.png      gambar graf konflik dengan simpul berwarna
 |-- flowchart.png           flowchart alur algoritma
-|-- infografis.pdf          infografis proyek (ukuran F4)
 ```
 
 ## 9. Penyusun
