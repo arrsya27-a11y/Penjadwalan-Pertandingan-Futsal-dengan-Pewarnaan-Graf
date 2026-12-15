@@ -2,7 +2,7 @@
 
 ### Tautan Cepat Proyek
 - **Kode Program Python:** [Lihat Kode Lengkap (`penjadwalan_futsal.py`)](./penjadwalan_futsal.py)
-- **Simulasi Web Interaktif:** [Buka Simulasi di Browser](https://arrsya27-a11y.github.io/Penjadwalan-Pertandingan-Futsal-Pewarnaan-Graf/)
+- **Simulasi Web Interaktif:** [Buka Simulasi di Browser](https://arrsya27-a11y.github.io/Penjadwalan-Pertandingan-Futsal-dengan-Pewarnaan-Graf/)
 
 Proyek Mata Kuliah **Matematika Diskrit** - Kasus 1: penjadwalan turnamen futsal 6 tim.
 
